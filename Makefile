@@ -36,7 +36,8 @@ lint: ## Run linter
 tidy: ## Tidy go modules
 	go mod tidy
 
-check: fmt lint test ## Run all checks
+check: ## Run all checks with DVA
+	dva ci check
 
 clean: ## Clean build artifacts
 	go clean ./...
