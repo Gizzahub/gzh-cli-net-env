@@ -57,7 +57,7 @@ make tidy      # go mod tidy
 
 ## Absolute Rules
 
-**DO**: Run `make check` before every commit · Keep platform branches (macOS/Linux)
+**DO**: Select verification for the change using the CI declaration above · Keep platform branches (macOS/Linux)
 symmetric in `network_detector.go` · Store profiles as YAML under the config dir.
 
 **DON'T**: Hard-code the config path — honor `GZH_CONFIG_DIR` · Duplicate utilities
