@@ -31,6 +31,10 @@ active network (WiFi SSID / IP / gateway / DNS) and manages named profiles.
 > devbox `.gz-project.yaml` (path-based); may still be absent from `.gz-git.yaml`
 > until workspace sync registration is updated.
 
+Use [the CI declaration](dva.yml) and `dva ci --list --json` to choose a gate.
+Follow `quality:verification-workflow` for evidence. The optional `dva ci context`
+profile requires CE and checks resolved documentation references locally.
+
 ## Quick Start
 
 ```bash
