@@ -19,6 +19,7 @@ import (
 )
 
 const (
+	statusField                 = "status"
 	componentStatusConnected    = "connected"
 	componentStatusDisconnected = "disconnected"
 	componentStatusConfigured   = "configured"
@@ -92,7 +93,7 @@ func runStatus(cmd *cobra.Command, verbose bool, options cli.OutputOptions, incl
 	}
 
 	if options.Format != "text" {
-		return cli.NewOutput().SetWriter(cmd.OutOrStdout()).SetOptions(options).Print(status)
+		return cli.NewOutput().SetWriter(cmd.OutOrStdout()).SetOptions(options).Print(statusDocument(status, options.Summary))
 	}
 
 	return printStatusTable(status, verbose)
@@ -322,4 +323,30 @@ func calculateHealth(components netenv.ComponentStatuses) netenv.HealthStatus {
 		Score:  score,
 		Issues: issues,
 	}
+}
+
+// Only public status fields belong in a document. Profiles and component
+// details may contain passwords, proxy URLs or raw checker diagnostics.
+func statusDocument(status *netenv.NetworkStatus, summary bool) map[string]any {
+	components := make(map[string]any)
+	for name, component := range map[string]*netenv.ComponentStatus{
+		"wifi": status.Components.WiFi, "vpn": status.Components.VPN, "dns": status.Components.DNS, "proxy": status.Components.Proxy,
+	} {
+		if component == nil {
+			continue
+		}
+		item := map[string]any{"active": component.Active, statusField: component.Status, "failed": component.Error != ""}
+		if !summary {
+			item["lastCheck"] = component.LastCheck
+		}
+		components[name] = item
+	}
+	result := map[string]any{"components": components, "health": map[string]any{"score": status.Health.Score, statusField: status.Health.Status, "issueCount": len(status.Health.Issues)}}
+	if status.Profile != nil {
+		result["profile"] = map[string]string{"name": status.Profile.Name}
+	}
+	if !summary {
+		result["lastSwitch"] = status.LastSwitch
+	}
+	return result
 }

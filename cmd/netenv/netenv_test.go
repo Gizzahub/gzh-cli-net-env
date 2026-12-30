@@ -82,7 +82,7 @@ func TestNewRootCmd_HelpOutput(t *testing.T) {
 
 func TestStatusCmd_TableOutput(t *testing.T) {
 	cmd := NewRootCmd()
-	cmd.SetArgs([]string{"status"})
+	cmd.SetArgs([]string{"status", "--output", "text"})
 
 	output := captureStdout(t, func() {
 		_ = cmd.Execute()
@@ -108,7 +108,7 @@ func TestStatusCmd_JSONOutput(t *testing.T) {
 
 func TestStatusCmd_WithHealth(t *testing.T) {
 	cmd := NewRootCmd()
-	cmd.SetArgs([]string{"status", "--health"})
+	cmd.SetArgs([]string{"status", "--health", "--output", "text"})
 
 	output := captureStdout(t, func() {
 		_ = cmd.Execute()
