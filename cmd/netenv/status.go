@@ -5,12 +5,13 @@ package netenv
 
 import (
 	"context"
-	"encoding/json"
+
 	"fmt"
 	"os"
 	"strings"
 	"time"
 
+	"github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/spf13/cobra"
 
 	"github.com/gizzahub/gzh-cli-core/config"
@@ -30,7 +31,7 @@ const (
 func newStatusCmd() *cobra.Command {
 	var (
 		verbose bool
-		format  string
+		output  cli.OutputV2Flags
 		health  bool
 	)
 
@@ -45,7 +46,7 @@ Examples:
   net-env status
 
   # Show detailed status with verbose information
-  net-env status --verbose
+  net-env status --details
 
   # Show status in JSON format
   net-env status --format json
@@ -53,18 +54,22 @@ Examples:
   # Include health checks
   net-env status --health`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runStatus(cmd, verbose, format, health)
+			options, err := output.Resolve()
+			if err != nil {
+				return err
+			}
+			return runStatus(cmd, verbose, options, health)
 		},
 	}
 
-	cmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Show detailed network information")
-	cmd.Flags().StringVarP(&format, "format", "f", "table", "Output format (table, json)")
+	cmd.Flags().BoolVar(&verbose, "details", false, "Show detailed network information")
+	cli.AddOutputV2Flags(cmd, &output)
 	cmd.Flags().BoolVar(&health, "health", false, "Include health checks")
 
 	return cmd
 }
 
-func runStatus(cmd *cobra.Command, verbose bool, format string, includeHealth bool) error {
+func runStatus(cmd *cobra.Command, verbose bool, options cli.OutputOptions, includeHealth bool) error {
 	configDir := config.GetConfigDirectory()
 
 	profileManager := netenv.NewProfileManager(configDir)
@@ -86,10 +91,8 @@ func runStatus(cmd *cobra.Command, verbose bool, format string, includeHealth bo
 		status.Health = calculateHealth(status.Components)
 	}
 
-	if strings.EqualFold(format, "json") {
-		encoder := json.NewEncoder(os.Stdout)
-		encoder.SetIndent("", "  ")
-		return encoder.Encode(status)
+	if options.Format != "text" {
+		return cli.NewOutput().SetWriter(cmd.OutOrStdout()).SetOptions(options).Print(status)
 	}
 
 	return printStatusTable(status, verbose)

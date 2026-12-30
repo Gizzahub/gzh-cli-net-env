@@ -6,6 +6,7 @@ package netenv
 import (
 	"fmt"
 
+	"github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/spf13/cobra"
 
 	"github.com/gizzahub/gzh-cli-core/config"
@@ -38,6 +39,7 @@ Examples:
 	cmd.AddCommand(newProfileInitCmd())
 	cmd.AddCommand(newProfileDeleteCmd())
 
+	cli.DeclareTextOutput(cmd)
 	return cmd
 }
 
@@ -75,12 +77,13 @@ func newProfileListCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Show detailed profile information")
+	cmd.Flags().BoolVar(&verbose, "details", false, "Show detailed profile information")
+	cli.DeclareTextOutput(cmd)
 	return cmd
 }
 
 func newProfileShowCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "show <name>",
 		Short: "Show details of a specific profile",
 		Args:  cobra.ExactArgs(1),
@@ -130,10 +133,12 @@ func newProfileShowCmd() *cobra.Command {
 			return nil
 		},
 	}
+	cli.DeclareTextOutput(cmd)
+	return cmd
 }
 
 func newProfileInitCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "init",
 		Short: "Create default example profiles",
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -150,10 +155,12 @@ func newProfileInitCmd() *cobra.Command {
 			return nil
 		},
 	}
+	cli.DeclareTextOutput(cmd)
+	return cmd
 }
 
 func newProfileDeleteCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "delete <name>",
 		Short: "Delete a profile",
 		Args:  cobra.ExactArgs(1),
@@ -171,6 +178,8 @@ func newProfileDeleteCmd() *cobra.Command {
 			return nil
 		},
 	}
+	cli.DeclareTextOutput(cmd)
+	return cmd
 }
 
 func newProfileManager() *netenv.ProfileManager {

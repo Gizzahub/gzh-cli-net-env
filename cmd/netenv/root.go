@@ -5,12 +5,21 @@
 package netenv
 
 import (
+	"github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/spf13/cobra"
 )
 
 // NewRootCmd creates the root command for network environment management.
 // Designed for direct use or wrapping by a parent CLI.
 func NewRootCmd() *cobra.Command {
+	cmd := NewEmbeddedCmd()
+	var diagnostics cli.GlobalFlags
+	cli.AddGlobalV2Flags(cmd, &diagnostics)
+	return cmd
+}
+
+// NewEmbeddedCmd inherits the host command’s diagnostics.
+func NewEmbeddedCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "net-env",
 		Short: "Manage network environment configurations",
@@ -39,5 +48,6 @@ Examples:
 	cmd.AddCommand(newWatchCmd())
 	cmd.AddCommand(newProfileCmd())
 
+	cli.DeclareTextOutput(cmd)
 	return cmd
 }

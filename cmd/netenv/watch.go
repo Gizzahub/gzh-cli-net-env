@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/gizzahub/gzh-cli-core/cli"
 	"github.com/spf13/cobra"
 
 	"github.com/gizzahub/gzh-cli-core/config"
@@ -34,6 +35,7 @@ Examples:
 
 	cmd.Flags().DurationVarP(&interval, "interval", "i", 5*time.Second, "Refresh interval")
 
+	cli.DeclareTextOutput(cmd)
 	return cmd
 }
 
